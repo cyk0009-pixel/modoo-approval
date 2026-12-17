@@ -681,9 +681,9 @@ function OcrButton({ onText }: { onText: (text: string, photo: File) => void }) 
   async function go(file: File) {
     setErr('');
     try {
-      const text = await readReceipt(file, (p, label) => setState(p ? `${label} ${Math.round(p * 100)}%` : `${label}…`));
+      const { text, photo } = await readReceipt(file, setState);
       if (!text) throw new Error('글자를 찾지 못했습니다. 밝은 곳에서 영수증이 화면에 꽉 차게 다시 찍어 보세요.');
-      onText(text, await shrinkReceipt(file));
+      onText(text, photo);
     } catch (e) { setErr(errMsg(e)); }
     setState('');
   }
@@ -691,7 +691,7 @@ function OcrButton({ onText }: { onText: (text: string, photo: File) => void }) 
     <div className="span3 ocr-row">
       {/* 요즘 안드로이드는 accept 만 주면 갤러리만 열리기도 해서, 카메라(capture)와 갤러리 버튼을 따로 둔다 */}
       <label className={'btn small' + (state ? ' disabled' : '')}>
-        <Icon name="camera" size={15} />{state || '영수증 찍어서 내용 읽기'}<span className="beta">BETA</span>
+        <Icon name="camera" size={15} />{state ? '읽는 중…' : '영수증 찍어서 내용 읽기'}<span className="beta">BETA</span>
         <input type="file" hidden accept="image/*" capture="environment" disabled={!!state} onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) go(f); }} />
       </label>
       {!state && (
@@ -702,6 +702,12 @@ function OcrButton({ onText }: { onText: (text: string, photo: File) => void }) 
       )}
       <small className="muted">영수증의 품목·수량·금액부터 합계까지만 '내용'에 붙여 넣고 사진은 증빙으로 붙입니다. AI(오른쪽 위 'AI 키'의 Gemini 무료 키 또는 기관 공용 키)가 읽습니다. 틀린 글자는 고쳐 주세요.</small>
       {err && <div className="error">{err}</div>}
+      {/* 줄이고 읽는 동안: 화면 가운데 돌아가는 동그라미 */}
+      {state && (
+        <div className="ocr-wait" role="status" aria-live="polite">
+          <div className="ocr-wait-box"><span className="big-spin" aria-hidden />{state}</div>
+        </div>
+      )}
     </div>
   );
 }

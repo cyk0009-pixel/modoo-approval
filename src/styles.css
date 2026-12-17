@@ -1263,3 +1263,9 @@ th.sortable:hover { color: var(--text); }
 /* 재원: 한 칸에 들어오게 글씨를 줄인다 (계좌 칸과 같은 방식) */
 .fs-voucher .lines td.src { font-size: 8pt; line-height: 1.15; padding: 0 .5mm; white-space: nowrap; }
 .fs-voucher .lines td.src.long { font-size: 6.5pt; }
+
+/* 영수증 읽는 동안 가운데 안내 */
+.ocr-wait { position: fixed; inset: 0; z-index: 60; background: rgba(27, 28, 31, .35); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.ocr-wait-box { background: var(--white); border-radius: 18px; padding: 22px 26px; display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 15px; font-weight: 600; text-align: center; max-width: 280px; }
+.big-spin { width: 38px; height: 38px; border-radius: 50%; border: 4px solid var(--line2); border-top-color: #4154FF; animation: ocr-spin .8s linear infinite; }
+@keyframes ocr-spin { to { transform: rotate(360deg); } }
