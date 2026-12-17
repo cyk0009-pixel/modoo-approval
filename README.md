@@ -36,7 +36,7 @@
 설치하지 않고 바로 둘러볼 수 있습니다.
 
 - 주소: **https://modoo-test.pages.dev**
-- 아이디: `test` (비밀번호는 아래 [문의](#문의)로 요청하시거나 시험 사이트 로그인 화면 안내를 보세요)
+- 아이디: `test` (비밀번호는 개발자 이메일 [cyk0009@gmail.com](mailto:cyk0009@gmail.com)로 요청해 주세요)
 
 시험 사이트에는 가상의 기관 **'OO복지관'** 과 예시 문서(내부기안, 외부공문, 휴가신청서, 업무협조, 지출결의서·품의서)가 들어 있습니다.
 누구나 들어오는 곳이니 실제 개인정보나 기관 자료는 올리지 마세요. 자료는 가끔 처음 상태로 되돌립니다.
@@ -118,7 +118,7 @@
 ### 1. 내려받기
 
 ```bash
-git clone https://github.com/<계정>/modoo-approval.git
+git clone https://github.com/cyk0009-pixel/modoo-approval.git
 cd modoo-approval
 npm install
 ```
@@ -126,7 +126,8 @@ npm install
 ### 2. Supabase 프로젝트
 
 1. https://supabase.com 에서 새 프로젝트를 만듭니다. 지역은 Seoul(ap-northeast-2)을 권장합니다.
-2. SQL Editor에서 `supabase/migrations/` 폴더의 파일을 **번호 순서대로**(`0001` → `0014`) 하나씩 붙여넣고 Run 합니다.
+2. SQL Editor에서 `supabase/migrations/` 폴더의 파일을 **번호 순서대로**(`0001` → `0015`) 하나씩 붙여넣고 Run 합니다.
+   - 마지막 `0015_grants.sql`은 최근 만든 Supabase 프로젝트에 꼭 필요합니다. 빠뜨리면 로그인 뒤 "permission denied"로 화면이 멈춥니다.
 3. Authentication → Sign In / Providers에서 **Allow new users to sign up**과 **Confirm email**을 끕니다. 계정은 관리자만 만듭니다.
 4. Authentication → Users → Add user에서 첫 관리자 계정을 만듭니다.
    - 이메일: `admin@eapproval.local` (아이디 `admin`으로 로그인됩니다)
@@ -156,7 +157,7 @@ Cloudflare 대시보드 → Pages 프로젝트 → Settings → Variables and Se
 |---|---|---|
 | `SUPABASE_URL` | 일반 | Supabase Project URL |
 | `SUPABASE_ANON_KEY` | 일반 | anon public key |
-| `SUPABASE_SERVICE_ROLE_KEY` | **비밀** | service_role key (직원 계정 만들기·비밀번호 초기화에만 사용) |
+| `SUPABASE_SERVICE_ROLE_KEY` | **비밀** | service_role key (화면의 '직원 관리'에서 계정 만들기·비밀번호 초기화에 꼭 필요. 없으면 직원 계정을 Supabase 대시보드에서 직접 만들어야 합니다) |
 | `ANTHROPIC_API_KEY` | 비밀(선택) | AI 초안용. 없으면 직원이 각자 화면의 'AI 키'에 넣은 키를 씁니다 |
 
 > service_role key와 API 키는 Cloudflare 화면에만 넣고, 저장소·채팅·메일에는 절대 올리지 마세요.
