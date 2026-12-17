@@ -1,0 +1,10 @@
+# Cloudflare Pages 설정 (npx wrangler pages deploy dist --project-name modoo-approval)
+# 비밀 환경변수(SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY)는 대시보드/`wrangler pages secret` 로 넣는다.
+name = "modoo-approval"
+pages_build_output_dir = "dist"
+compatibility_date = "2024-11-01"
+
+# 첨부파일·회계 증빙 저장소 (functions/api/files)
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "modoo-files"

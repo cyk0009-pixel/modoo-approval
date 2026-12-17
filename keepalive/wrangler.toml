@@ -1,0 +1,13 @@
+# 매일 새벽 4시(KST) = 19:00 UTC 에 DB 깨우기 신호
+#   배포: npx wrangler deploy --config keepalive/wrangler.toml
+#   비밀: npx wrangler secret put SUPABASE_URL / SUPABASE_ANON_KEY --config keepalive/wrangler.toml
+name = "modoo-keepalive"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = false
+
+[triggers]
+crons = ["0 19 * * *"]
+
+[observability]
+enabled = true

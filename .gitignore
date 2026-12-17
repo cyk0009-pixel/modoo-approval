@@ -1,0 +1,12 @@
+node_modules
+dist
+dev-supabase/.data
+.env.development.local
+.env.local
+public/debug
+.env.production.local
+.dev.vars
+.wrangler/
+dev-supabase/.data-backup-*
+__pycache__/
+*.tsbuildinfo

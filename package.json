@@ -1,0 +1,35 @@
+{
+  "name": "modoo-approval",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "dev:supabase": "node dev-supabase/server.mjs",
+    "build": "tsc -b && vite build",
+    "test:db": "node dev-supabase/test-db.mjs",
+    "dev:pages": "wrangler pages dev dist --port 8788"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "@rhwp/core": "^0.9.2",
+    "@rhwp/editor": "^0.9.2",
+    "@supabase/supabase-js": "^2.120.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "wrangler": "^4.173.1"
+  },
+  "private": true
+}
