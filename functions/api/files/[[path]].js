@@ -25,7 +25,7 @@ async function allowed(sb, bucket, id, write) {
 
 async function usage(request, env) {
   const token = (request.headers.get('authorization') ?? '').replace(/^Bearer /i, '');
-  const sb = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const sb = createClient((env.SUPABASE_URL || env.VITE_SUPABASE_URL), (env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY), { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await sb.auth.getUser(token);
   if (error || !data.user) return json(401, { message: '로그인이 필요합니다' });
   const out = {};
@@ -54,7 +54,7 @@ export async function onRequest({ request, env }) {
   }
   const token = (request.headers.get('authorization') ?? '').replace(/^Bearer /i, '');
   if (!token) return json(401, { message: '로그인이 필요합니다' });
-  const sb = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+  const sb = createClient((env.SUPABASE_URL || env.VITE_SUPABASE_URL), (env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY), {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { headers: { Authorization: `Bearer ${token}` } },
   });

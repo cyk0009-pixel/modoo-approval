@@ -26,7 +26,7 @@ export async function onRequestPost({ request, env }) {
   // 로그인한 직원만 쓸 수 있다 (API 비용 보호)
   const token = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
   if (!token) return json(401, { message: '로그인이 필요합니다' });
-  const sb = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  const sb = createClient((env.SUPABASE_URL || env.VITE_SUPABASE_URL), (env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY), { auth: { persistSession: false } });
   const { data: who, error: authErr } = await sb.auth.getUser(token);
   if (authErr || !who?.user) return json(401, { message: '로그인이 필요합니다' });
 
@@ -161,7 +161,7 @@ async function gemini(key, prompt, from) {
 /** 직원 개인 키 → 기관 공용 키 → 환경 변수 키 */
 export async function pickKey(env, token) {
   try {
-    const mine = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+    const mine = createClient((env.SUPABASE_URL || env.VITE_SUPABASE_URL), (env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY), {
       auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${token}` } },
     });
     const { data } = await mine.from('user_ai_keys').select('api_key').maybeSingle();
@@ -169,7 +169,7 @@ export async function pickKey(env, token) {
   } catch { /* 표가 없거나 오류면 다음 순서 */ }
   if (env.SUPABASE_SERVICE_ROLE_KEY) {
     try {
-      const admin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+      const admin = createClient((env.SUPABASE_URL || env.VITE_SUPABASE_URL), env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
       const { data } = await admin.from('org_ai_key').select('api_key').maybeSingle();
       if (data?.api_key) return { key: data.api_key, from: 'org' };
     } catch { /* 다음 순서 */ }

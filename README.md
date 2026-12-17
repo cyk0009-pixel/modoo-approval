@@ -12,7 +12,7 @@
 <p align="center">
   <a href="#시험-사이트">시험 사이트</a> ·
   <a href="#주요-기능">주요 기능</a> ·
-  <a href="#설치-방법">설치 방법</a> ·
+  <a href="docs/install-guide.md">설치 안내(초보자용)</a> ·
   <a href="#사용-방법">사용 방법</a> ·
   <a href="#문의">문의</a>
 </p>
@@ -113,58 +113,46 @@
 
 ## 설치 방법
 
-필요한 것: Node.js 20 이상, Supabase 계정(무료), Cloudflare 계정(무료).
+> 👉 **컴퓨터를 잘 모르셔도 됩니다. [처음 하시는 분용 설치 안내](docs/install-guide.md)를 차례대로 따라 하세요.**
+> 프로그램 설치 없이 **브라우저만으로** 1시간 안에 우리 기관 사이트를 열 수 있고, **비용은 0원**입니다.
 
-### 1. 내려받기
+간단히 줄이면 이렇습니다.
+
+1. **GitHub**에서 이 저장소를 내 계정으로 **Fork**(복사)합니다.
+2. **Supabase**에 새 프로젝트(Seoul)를 만들고, SQL Editor에 [`supabase/install_all.sql`](supabase/install_all.sql)을 통째로 붙여 넣어 한 번 실행합니다.
+   - Authentication에서 가입 허용과 이메일 확인을 끄고, `admin@eapproval.local` 계정을 만듭니다(Auto Confirm). 첫 계정이 관리자가 됩니다.
+3. **Cloudflare** → Workers & Pages → Pages → *Import an existing Git repository*로 내 저장소를 연결합니다.
+   - Build command `npm run build`, Build output directory `dist`
+   - 환경 변수: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+   - 배포 뒤 Secret `SUPABASE_SERVICE_ROLE_KEY`를 넣고 한 번 더 배포합니다(직원 계정 만들기에 필요).
+4. `https://프로젝트이름.pages.dev`에서 `admin`으로 로그인합니다.
+
+| Cloudflare 환경 변수 | 종류 | 값 |
+|---|---|---|
+| `VITE_SUPABASE_URL` | 일반 | Supabase Project URL |
+| `VITE_SUPABASE_ANON_KEY` | 일반 | anon public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | **비밀** | service_role key. 화면의 '직원 관리'에서 계정 만들기·비밀번호 초기화, 기관 공용 AI 키에 필요 |
+| `ANTHROPIC_API_KEY` | 비밀(선택) | Claude로 AI 초안을 쓸 때. 없으면 직원·기관이 화면에 넣은 Gemini 무료 키를 씁니다 |
+| `VITE_RHWP_WASM_URL` | 일반(선택) | 한글 엔진(약 29MB) 주소. 비우면 공개 CDN(jsDelivr)에서 받습니다 |
+
+> service_role key와 API 키는 Cloudflare 화면에만 넣고, 저장소·채팅·메일에는 절대 올리지 마세요.
+
+**첨부파일 저장소**: 기본은 Supabase Storage(무료 1GB)입니다. 더 필요하면 Cloudflare R2 버킷을 만들어 Pages 프로젝트 Settings → Bindings에 이름 `FILES`로 연결하세요.
+
+**잠들기 방지**: Supabase 무료 프로젝트는 7일간 접속이 없으면 잠듭니다. `keepalive/` 폴더의 작은 Worker를 배포하면 매일 한 번 깨웁니다(설명은 `keepalive/wrangler.toml`).
+
+### 명령줄로 올리기 (개발자용)
 
 ```bash
 git clone https://github.com/cyk0009-pixel/modoo-approval.git
 cd modoo-approval
 npm install
-```
-
-### 2. Supabase 프로젝트
-
-1. https://supabase.com 에서 새 프로젝트를 만듭니다. 지역은 Seoul(ap-northeast-2)을 권장합니다.
-2. SQL Editor에서 `supabase/migrations/` 폴더의 파일을 **번호 순서대로**(`0001` → `0015`) 하나씩 붙여넣고 Run 합니다.
-   - 마지막 `0015_grants.sql`은 최근 만든 Supabase 프로젝트에 꼭 필요합니다. 빠뜨리면 로그인 뒤 "permission denied"로 화면이 멈춥니다.
-3. Authentication → Sign In / Providers에서 **Allow new users to sign up**과 **Confirm email**을 끕니다. 계정은 관리자만 만듭니다.
-4. Authentication → Users → Add user에서 첫 관리자 계정을 만듭니다.
-   - 이메일: `admin@eapproval.local` (아이디 `admin`으로 로그인됩니다)
-   - 비밀번호: 8자 이상으로 직접 정하고, Auto Confirm User를 켭니다.
-   - 첫 계정은 자동으로 관리자가 됩니다.
-5. 처음 들어 있는 기관 이름은 'OO복지관'과 부설 'OO노인주간보호센터'입니다. 로그인한 뒤 '기관 설정'에서 바꾸세요. 부설 기관이 없으면 끄면 됩니다.
-
-### 3. 한글 엔진 파일(약 29MB) 올리기
-
-Cloudflare Pages는 25MB가 넘는 파일을 받지 않으므로 `node_modules/@rhwp/core/rhwp_bg.wasm`을 따로 올립니다.
-Supabase Storage에 공개 버킷(예: `assets`)을 만들어 올리고, 그 공개 주소를 아래 `VITE_RHWP_WASM_URL`에 넣습니다.
-
-### 4. Cloudflare Pages에 올리기
-
-`.env.example`을 `.env.production.local`로 복사해 값을 채운 뒤:
-
-```bash
-npx wrangler login
-npx wrangler pages project create modoo-approval --production-branch main
+cp .env.example .env.production.local   # 값 채우기
 npm run build
-npx wrangler pages deploy dist --project-name modoo-approval --branch main
+npx wrangler pages deploy dist --project-name <프로젝트이름> --branch main
 ```
 
-Cloudflare 대시보드 → Pages 프로젝트 → Settings → Variables and Secrets에 서버용 값을 넣고 한 번 더 배포합니다.
-
-| 이름 | 종류 | 값 |
-|---|---|---|
-| `SUPABASE_URL` | 일반 | Supabase Project URL |
-| `SUPABASE_ANON_KEY` | 일반 | anon public key |
-| `SUPABASE_SERVICE_ROLE_KEY` | **비밀** | service_role key (화면의 '직원 관리'에서 계정 만들기·비밀번호 초기화에 꼭 필요. 없으면 직원 계정을 Supabase 대시보드에서 직접 만들어야 합니다) |
-| `ANTHROPIC_API_KEY` | 비밀(선택) | AI 초안용. 없으면 직원이 각자 화면의 'AI 키'에 넣은 키를 씁니다 |
-
-> service_role key와 API 키는 Cloudflare 화면에만 넣고, 저장소·채팅·메일에는 절대 올리지 마세요.
-
-첨부파일을 Cloudflare R2에 두려면 R2 버킷을 만들고 `wrangler.toml`의 `bucket_name`을 맞춥니다. R2가 없으면 Supabase Storage를 씁니다.
-
-Supabase 무료 프로젝트는 7일간 접속이 없으면 잠듭니다. `keepalive/` 폴더의 작은 Worker를 배포하면 매일 한 번 깨웁니다(설명은 `keepalive/wrangler.toml`).
+새 마이그레이션을 더하면 `node tools/make-install-sql.mjs`로 `supabase/install_all.sql`을 다시 만듭니다. 이미 운영 중인 DB에는 새 번호 파일만 실행합니다.
 
 ## 사용 방법
 

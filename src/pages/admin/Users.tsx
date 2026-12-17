@@ -78,7 +78,7 @@ export default function AdminUsers() {
       <details className="panel bulk-add">
         <summary><h2>여러 명 한꺼번에 추가</h2></summary>
         <p className="muted small">한 줄에 한 명씩 <b>직위 이름 아이디</b> 순서로 적습니다(예: <code>과장 홍길동 hgd</code>). 처음 비밀번호는 모두 같게 만들고, 본인이 '내 정보'에서 바꿉니다.</p>
-        <textarea rows={8} value={bulk.text} onChange={e => setBulk({ ...bulk, text: e.target.value })} placeholder={'회장 홍길동 hgd\n사무총장 김철수 kcs'} />
+        <textarea rows={8} value={bulk.text} onChange={e => setBulk({ ...bulk, text: e.target.value })} placeholder={'관장 홍길동 hgd\n사무국장 김복지 kbj'} />
         <div className="row gap">
           <label className="inline">처음 비밀번호<input type="text" autoComplete="off" value={bulk.password} onChange={e => setBulk({ ...bulk, password: e.target.value })} placeholder="8자 이상" /></label>
           <button className="btn primary" disabled={!bulk.text.trim() || bulk.password.length < 8} onClick={() => run(async () => {
@@ -101,7 +101,7 @@ export default function AdminUsers() {
       </details>
       <section className="panel">
         <table className="grid edit-grid">
-          <thead><tr><th>아이디</th><th>이름</th><th>직위 (결재란 표시)</th>{multiUnit && <th>기관</th>}<th>팀</th><th>순서</th><th>관리자</th><th title="현금출납부·집계를 보고 기록">회계</th><th title="남은 결재를 생략하고 최종 결재 (예: 사무총장)">전결</th><th>사용</th><th></th></tr></thead>
+          <thead><tr><th>아이디</th><th>이름</th><th>직위 (결재란 표시)</th>{multiUnit && <th>기관</th>}<th>팀</th><th>순서</th><th>관리자</th><th title="현금출납부·집계를 보고 기록">회계</th><th title="남은 결재를 생략하고 최종 결재 (예: 사무국장)">전결</th><th>사용</th><th></th></tr></thead>
           <tbody>
             {people.map(p => (
               <tr key={p.id} className={p.is_active ? '' : 'inactive'}>

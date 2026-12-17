@@ -41,7 +41,7 @@ function parse(raw) {
 export async function onRequestPost({ request, env }) {
   const token = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
   if (!token) return json(401, { message: '로그인이 필요합니다' });
-  const sb = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  const sb = createClient((env.SUPABASE_URL || env.VITE_SUPABASE_URL), (env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY), { auth: { persistSession: false } });
   const { data: who, error: authErr } = await sb.auth.getUser(token);
   if (authErr || !who?.user) return json(401, { message: '로그인이 필요합니다' });
 

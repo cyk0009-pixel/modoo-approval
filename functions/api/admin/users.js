@@ -9,7 +9,7 @@ import { createClient } from '@supabase/supabase-js';
 const json = (status, data) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
 
 async function requireAdmin(request, env) {
-  const admin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const admin = createClient((env.SUPABASE_URL || env.VITE_SUPABASE_URL), env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const token = (request.headers.get('authorization') ?? '').replace(/^Bearer /i, '');
   const { data, error } = await admin.auth.getUser(token);
   if (error || !data.user) return { error: json(401, { message: '로그인이 필요합니다' }) };

@@ -1,4 +1,5 @@
-# Cloudflare Pages 설정 (npx wrangler pages deploy dist --project-name modoo-approval)
+# 선택: R2 첨부파일 저장소를 파일로 설정하고 싶을 때 wrangler.toml 로 이름을 바꿔 쓴다.
+# 주의: wrangler.toml 이 있으면 Cloudflare 대시보드의 일부 설정이 이 파일로만 바뀐다. 처음 설치는 이 파일 없이 하길 권한다 (docs/install-guide.md).
 # 비밀 환경변수(SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY)는 대시보드/`wrangler pages secret` 로 넣는다.
 name = "modoo-approval"
 pages_build_output_dir = "dist"

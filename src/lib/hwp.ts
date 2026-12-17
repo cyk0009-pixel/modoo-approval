@@ -1,8 +1,10 @@
 // rhwp core(WASM) 로 편집기 없이 문서 파일을 다루는 함수들: 누름틀 채우기, 결재 서명, 인쇄용 렌더
 import initCore, { HwpDocument } from '@rhwp/core';
 
-// 운영에서는 29MB 짜리 wasm 을 Cloudflare Pages(파일당 25MiB 제한) 밖에 두고 주소로 불러온다
-const WASM_URL = import.meta.env.VITE_RHWP_WASM_URL as string | undefined;
+// 운영에서는 29MB 짜리 wasm 을 Cloudflare Pages(파일당 25MiB 제한) 밖에 두고 주소로 불러온다.
+// VITE_RHWP_WASM_URL 을 비워 두면 공개 CDN(jsDelivr)의 같은 판을 쓴다. @rhwp/core 판을 올리면 아래 번호도 같이 바꾼다.
+const CDN_WASM = 'https://cdn.jsdelivr.net/npm/@rhwp/core@0.9.2/rhwp_bg.wasm';
+const WASM_URL = (import.meta.env.VITE_RHWP_WASM_URL as string | undefined) || (import.meta.env.PROD ? CDN_WASM : undefined);
 let ready: Promise<unknown> | null = null;
 export const coreReady = () => (ready ??= initCore(WASM_URL ? { module_or_path: WASM_URL } : undefined));
 
