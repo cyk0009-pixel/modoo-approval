@@ -14,7 +14,8 @@
   <a href="#주요-기능">주요 기능</a> ·
   <a href="docs/install-guide.md">설치 안내(초보자용)</a> ·
   <a href="#사용-방법">사용 방법</a> ·
-  <a href="#문의">문의</a>
+  <a href="#문의">문의</a> ·
+  <a href="#-개발자에게-커피-한-잔">☕ 후원</a>
 </p>
 
 ---
@@ -216,6 +217,19 @@ npm run test:db        # DB 권한·결재 규칙 자동 시험
 ## 문의
 
 **개선 아이디어 및 도입 관련 문의는 개발자 이메일 [cyk0009@gmail.com](mailto:cyk0009@gmail.com) 으로 보내 주세요.**
+
+## ☕ 개발자에게 커피 한 잔
+
+이 도구로 업무 시간을 아끼셨다면, 따뜻한 커피 한 잔으로 응원해 주세요. 후원은 더 나은 기능을 만드는 데 큰 힘이 됩니다.
+
+<p align="center">
+  <a href="https://qr.kakaopay.com/Ej8JvQxV99c404355"><img src="docs/images/buy-me-a-coffee.webp" alt="개발자에게 커피 한 잔 사주기 - 카카오페이 QR" width="360"></a>
+</p>
+
+<p align="center">
+  <b><a href="https://qr.kakaopay.com/Ej8JvQxV99c404355">☕ 커피 후원 바로가기 (카카오페이)</a></b><br>
+  카카오페이 후원은 <b>모바일에서만</b> 가능해요. 휴대폰 카메라로 QR 코드를 찍거나, 휴대폰에서 위 링크를 눌러 주세요.
+</p>
 
 ## 라이선스
 
