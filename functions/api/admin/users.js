@@ -9,6 +9,8 @@ import { createClient } from '@supabase/supabase-js';
 const json = (status, data) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
 
 async function requireAdmin(request, env) {
+  // 서비스 키가 없으면 createClient 가 예외를 던져 500(1101)이 나므로 먼저 알기 쉽게 알린다
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) return { error: json(503, { message: "서버에 SUPABASE_SERVICE_ROLE_KEY 가 없습니다. Cloudflare → 이 사이트 → 설정 → 변수 및 비밀에 넣고 다시 배포하세요 (설치 안내 참고)." }) };
   const admin = createClient((env.SUPABASE_URL || env.VITE_SUPABASE_URL), env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const token = (request.headers.get('authorization') ?? '').replace(/^Bearer /i, '');
   const { data, error } = await admin.auth.getUser(token);

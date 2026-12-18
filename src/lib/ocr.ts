@@ -1,7 +1,7 @@
 // 영수증 읽기 (BETA): 사진을 줄여 AI(Gemini 무료 키 등)에게 보내 품목·수량·금액·합계만 받아 온다.
 // 키는 공문 AI 초안과 같은 것을 쓴다 (오른쪽 위 'AI 키' 또는 기관 공용 키). 사진은 서버에 저장하지 않는다.
 import { shrinkReceipt } from './image';
-import { supabase } from './supabase';
+import { authFetch } from './supabase';
 
 export interface ReceiptItem { name: string; qty: number | null; price: number | null; amount: number | null }
 
@@ -20,11 +20,10 @@ export async function readReceipt(file: File, onStage?: (label: string) => void)
     fr.readAsDataURL(img);
   });
   onStage?.('AI가 영수증을 읽는 중… 몇 초 걸립니다');
-  const token = (await supabase.auth.getSession()).data.session?.access_token;
-  const r = await fetch('/api/ai/receipt', {
-    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+  const r = await authFetch('/api/ai/receipt', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ image, mime: img.type || 'image/jpeg' }), signal: AbortSignal.timeout(60_000),
-  }).catch(e => { throw new Error(e?.name === 'TimeoutError' ? 'AI가 제때 답하지 않았습니다. 잠시 뒤 다시 눌러 주세요.' : 'AI 서버에 연결하지 못했습니다'); });
+  }).catch(e => { throw new Error(e?.name === 'TimeoutError' ? 'AI가 제때 답하지 않았습니다. 잠시 뒤 다시 눌러 주세요.' : e?.name === 'TypeError' ? 'AI 서버에 연결하지 못했습니다' : e?.message); });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.message ?? `영수증 읽기 실패 (${r.status})`);
   return { text: String(data.text ?? ''), photo: img };

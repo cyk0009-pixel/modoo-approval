@@ -117,7 +117,7 @@ export default function Layout() {
           <YearPick />
           <AiKeyButton />
           <Link to="/my/account" className="me"><span className="avatar" aria-hidden>{me!.name.slice(-2)}</span><span className="me-name">{me!.name}</span> <small>{[me!.department, me!.position].filter(Boolean).join(' · ')}</small></Link>
-          <button className="btn ghost small logout" onClick={async () => { await supabase.auth.signOut().catch(() => {}); location.replace("/"); }} aria-label="로그아웃"><Icon name="logout" size={16} /><span className="logout-text">로그아웃</span></button>
+          <button className="btn ghost small logout" onClick={async () => { await supabase.auth.signOut({ scope: 'local' }).catch(() => {}); location.replace("/"); }} aria-label="로그아웃"><Icon name="logout" size={16} /><span className="logout-text">로그아웃</span></button>
         </div>
       </header>
       <div className="body">

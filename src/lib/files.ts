@@ -1,4 +1,4 @@
-import { supabase, must } from './supabase';
+import { supabase, must, authFetch } from './supabase';
 
 /**
  * 첨부파일·증빙 저장소.
@@ -17,17 +17,12 @@ export function r2Available() {
   return r2Ready;
 }
 
-async function token() {
-  const { data } = await supabase.auth.getSession();
-  if (!data.session) throw new Error('로그인이 필요합니다');
-  return data.session.access_token;
-}
 const url = (bucket: FileBucket, path: string) => `/api/files/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
 
 async function r2(method: string, bucket: FileBucket, path: string, body?: Blob, type?: string) {
-  const r = await fetch(url(bucket, path), {
+  const r = await authFetch(url(bucket, path), {
     method, body,
-    headers: { authorization: `Bearer ${await token()}`, ...(type ? { 'content-type': type } : {}) },
+    headers: type ? { 'content-type': type } : {},
   });
   if (!r.ok) {
     const j = await r.json().catch(() => null) as { message?: string } | null;
@@ -62,7 +57,7 @@ export async function putDocFile(path: string, bytes: Blob, type: string, upsert
 /** R2 에서 먼저 찾고, 없으면 Supabase(옮기기 전 파일)에서 */
 export async function getDocFile(path: string): Promise<Blob> {
   if (await r2Available()) {
-    const r = await fetch(url('docs', path), { headers: { authorization: `Bearer ${await token()}` } });
+    const r = await authFetch(url('docs', path));
     if (r.ok) return r.blob();
     if (r.status !== 404) {
       const j = await r.json().catch(() => null) as { message?: string } | null;
@@ -86,7 +81,7 @@ export async function removeDocFiles(docId: string) {
 /** R2 버킷별 사용량 (R2 가 없으면 null) */
 export async function r2Usage() {
   if (!(await r2Available())) return null;
-  const r = await fetch('/api/files/_usage', { headers: { authorization: `Bearer ${await token()}` } });
+  const r = await authFetch('/api/files/_usage');
   if (!r.ok) return null;
   return (await r.json() as { buckets: { bucket: string; count: number; bytes: number }[] }).buckets;
 }

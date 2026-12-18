@@ -1,6 +1,6 @@
 // 데이터 읽기·쓰기와 결재 처리
 import { FORM_PRESETS, UNIT_PRESETS } from './presets';
-import { supabase, must } from './supabase';
+import { supabase, must, authFetch } from './supabase';
 import { getDocFile, getFile, putDocFile, putFile, removeDocFiles, removeFiles } from './files';
 import { openHwp, signStep, stripSigns, stampSeal, fieldNames, setFields, fmtDate, fmtDocDate, renderPages, printPages } from './hwp';
 import type { Attachment, AttachmentRow, CalEvent, Doc, DocComment, DocKind, DocRow, LeaveBalance, LeaveInfo, LeaveRecord, OrgSettings, OrgUnit, Preset, Profile, Series, Step, Template } from './types';
@@ -296,6 +296,7 @@ export async function deletePreset(id: string) {
 // ── 내 정보 ─────────────────────────────────────────────────────────
 export async function changePassword(pw: string) {
   const { error } = await supabase.auth.updateUser({ password: pw });
+  if (error && /session/i.test(error.message)) await supabase.auth.signOut({ scope: 'local' });
   if (error) throw error;
 }
 export async function uploadMyStamp(me: Profile, png: Uint8Array) {
@@ -352,21 +353,19 @@ export async function deleteEvent(id: string) {
 // ── 관리자 ──────────────────────────────────────────────────────────
 /** AI 공문 본문 초안 (Cloudflare Function → Claude) */
 export async function aiDraft(req: { title: string; kind: DocKind; recipient: string; org: string; notes: string; attachments?: string[] }) {
-  const token = (await supabase.auth.getSession()).data.session?.access_token;
   // 2분이 지나도 답이 없으면 멈추고 알린다 ('쓰는 중'에서 멈춰 있지 않게)
-  const r = await fetch('/api/ai/draft', {
-    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(req),
+  const r = await authFetch('/api/ai/draft', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req),
     signal: AbortSignal.timeout(120_000),
-  }).catch(e => { throw new Error(e?.name === 'TimeoutError' ? 'AI가 2분 안에 답하지 않았습니다. 잠시 뒤 다시 시도하세요.' : 'AI 서버에 연결하지 못했습니다'); });
+  }).catch(e => { throw new Error(e?.name === 'TimeoutError' ? 'AI가 2분 안에 답하지 않았습니다. 잠시 뒤 다시 시도하세요.' : e?.name === 'TypeError' ? 'AI 서버에 연결하지 못했습니다' : e?.message); });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.message ?? `AI 요청 실패 (${r.status})`);
   return data as { body: string; mock?: boolean };
 }
 
 async function adminApi(method: 'POST' | 'PATCH' | 'DELETE', body: unknown) {
-  const token = (await supabase.auth.getSession()).data.session?.access_token;
-  const r = await fetch('/api/admin/users', {
-    method, headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(body),
+  const r = await authFetch('/api/admin/users', {
+    method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
   });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.message ?? `요청 실패 (${r.status})`);
