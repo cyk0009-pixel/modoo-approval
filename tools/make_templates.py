@@ -28,7 +28,7 @@ CH_SMALL, CH_BODY, CH_HEAD, CH_TITLE = 24, 18, 6, 27       # 10pt / 12pt / 16pt 
 PA_CENTER, PA_BODY, PA_RIGHT, PA_TIGHT = 0, 15, 16, 6       # 가운데 / 양쪽160% / 오른쪽 / 양쪽100%
 BF_SOLID, BF_NONE = 3, 1
 TEXT_WIDTH = 48190                                          # A4 본문 폭 (HWPUNIT)
-APPROVAL_COLUMNS = 5                                        # 결재란 칸 수 (기안자 포함)
+APPROVAL_COLUMNS = 4                                        # 결재란 칸 수 (기안자 포함): 담당 - 팀장 - 사무국장 - 관장
 
 _ids = iter(range(1_600_000_000, 1_700_000_000))
 
@@ -88,7 +88,7 @@ def table(rows, col_widths, row_heights, align="LEFT", bf=BF_SOLID):
 
 def approval_box():
     """결재란: [결재] + N칸 (직위 / 서명 / 일자)"""
-    lw, sw = 2200, 5600
+    lw, sw = 2200, 7400                                     # 칸 폭 약 26mm: '사회복지사'(5자)도 한 줄에 들어간다
     rows = [
         [cell(0, 0, lw, 6600, text("결재", CH_SMALL), rowspan=2)]
         + [cell(i + 1, 0, sw, 1800, field(f"직위{i+1}", "", CH_SMALL)) for i in range(APPROVAL_COLUMNS)],
@@ -150,19 +150,20 @@ def gongmun(secpr, external):
     # 발신명의 + 직인 자리 (직인은 결재가 끝날 때 그림으로 찍는다)
     sender = table([[cell(0, 0, W, 3000, field("발신명의", "발신명의", CH_TITLE) + field("직인", "", CH_TITLE), PA_CENTER, bf=BF_NONE)]],
                    [W], [3000], align="CENTER", bf=BF_NONE)
-    # 아래 결재자 줄: '직위 이름' 이 한 칸에 나란히 (결재하면 이름과 작은 도장이 들어간다)
-    signers = []
-    for i in range(APPROVAL_COLUMNS):
-        signers += [field(f"직위{i+1}", "", CH_SMALL), text(" ", CH_SMALL), field(f"서명{i+1}", "", CH_SMALL), text("     ", CH_SMALL)]
+    # 아래 결재자 줄: 폭을 똑같이 나눈 칸마다 '직위 이름' (결재하면 이름과 작은 도장이 들어간다)
+    n = APPROVAL_COLUMNS
+    cw = [W // n] * (n - 1) + [W - W // n * (n - 1)]
+    signers = [cell(i, 0, cw[i], 1500, field(f"직위{i+1}", "", CH_SMALL) + text(" ", CH_SMALL) + field(f"서명{i+1}", "", CH_SMALL),
+                    PA_TIGHT, bf=BF_NONE) for i in range(n)]
     foot_rows = [
-        [cell(0, 0, W, 1500, "".join(signers), PA_TIGHT, bf=BF_NONE)],
-        [cell(0, 1, W, 1300, text("협조자 ", CH_SMALL) + field("협조1", "", CH_SMALL), PA_TIGHT, bf=BF_NONE)],
+        signers,
+        [cell(0, 1, W, 1300, text("협조자 ", CH_SMALL) + field("협조1", "", CH_SMALL), PA_TIGHT, colspan=n, bf=BF_NONE)],
         [cell(0, 2, W, 1300, text("시행 ", CH_SMALL) + field("시행기관", "", CH_SMALL) + text(" ", CH_SMALL) + field("문서번호", "", CH_SMALL)
-              + field("시행일자", "", CH_SMALL) + text("    접수 ", CH_SMALL), PA_TIGHT, bf=BF_NONE)],
+              + field("시행일자", "", CH_SMALL) + text("    접수 ", CH_SMALL), PA_TIGHT, colspan=n, bf=BF_NONE)],
         [cell(0, 3, W, 1300, text("우 ", CH_SMALL) + field("우편번호", "", CH_SMALL) + text(" ", CH_SMALL) + field("주소", "", CH_SMALL)
-              + text("  / ", CH_SMALL) + field("홈페이지", "", CH_SMALL), PA_TIGHT, bf=BF_NONE)],
+              + text("  / ", CH_SMALL) + field("홈페이지", "", CH_SMALL), PA_TIGHT, colspan=n, bf=BF_NONE)],
         [cell(0, 4, W, 1300, text("전화 ", CH_SMALL) + field("전화번호", "", CH_SMALL) + text("  전송 ", CH_SMALL) + field("팩스", "", CH_SMALL)
-              + text("  / ", CH_SMALL) + field("이메일", "", CH_SMALL) + text("  / ", CH_SMALL) + field("공개구분", "", CH_SMALL), PA_TIGHT, bf=BF_NONE)],
+              + text("  / ", CH_SMALL) + field("이메일", "", CH_SMALL) + text("  / ", CH_SMALL) + field("공개구분", "", CH_SMALL), PA_TIGHT, colspan=n, bf=BF_NONE)],
     ]
     return [
         first_para(secpr, field("기관명", "기관명", CH_TITLE)),
@@ -174,7 +175,7 @@ def gongmun(secpr, external):
         para(""), para(""),
         sender,
         para(""),
-        table(foot_rows, [W], [1500, 1300, 1300, 1300, 1300], bf=BF_NONE),
+        table(foot_rows, cw, [1500, 1300, 1300, 1300, 1300], bf=BF_NONE),
     ]
 
 
